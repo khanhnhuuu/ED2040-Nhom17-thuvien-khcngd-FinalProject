@@ -1,0 +1,95 @@
+<!doctype html>
+<html lang="vi">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="Hệ thống Quản lý Mượn Trả Sách của Khoa Khoa học và Công nghệ Giáo dục - Đại học Bách khoa Hà Nội">
+  <title>Thư viện KH&CNGD - ĐH Bách khoa Hà Nội</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      theme: { extend: { colors: {
+        berry: {50:"#FFF5F7",100:"#FFE4E6",200:"#FECDD3",300:"#FDA4AF",400:"#FB7185",600:"#E11D48",700:"#BE123C",800:"#9F1239",900:"#881337",950:"#4C0519"}
+      }}}
+    };
+  </script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <script src="https://unpkg.com/lucide@latest"></script>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+  <style>
+    :root { color-scheme: light; }
+    body { font-family:"Be Vietnam Pro",sans-serif;background:#FFF5F7;color:#4C0519;font-size:16px; }
+    .panel { background:#fff;border:1px solid #FB7185;border-radius:1rem;box-shadow:0 6px 20px rgba(136,19,55,.07); }
+    .btn-primary { background:#E11D48;color:#fff;font-weight:700;transition:.2s; }
+    .btn-primary:hover { background:#BE123C;transform:translateY(-1px); }
+    .btn-primary:disabled { opacity:.55;cursor:not-allowed;transform:none; }
+    .field { width:100%;background:#fff;color:#4C0519;border:1px solid #FDA4AF;border-radius:.75rem;padding:.7rem .85rem; }
+    .field:focus { outline:2px solid #FB7185;outline-offset:1px; }
+    .nav-link { display:flex;align-items:center;gap:.7rem;border-radius:.75rem;padding:.65rem .75rem;color:#881337;font-weight:600; }
+    .nav-link:hover,.nav-link.active { background:#fff; }
+    .nav-link svg { width:19px;height:19px;flex:none; }
+    dialog { border:1px solid #FB7185;border-radius:1rem;padding:0;color:#4C0519;max-width:min(46rem,calc(100vw - 2rem));width:100%; }
+    dialog::backdrop { background:rgba(76,5,25,.45); }
+    .tab-active { background:#E11D48;color:#fff;border-color:#E11D48; }
+    [hidden] { display:none!important; }
+  </style>
+</head>
+<body class="min-h-screen">
+  <div id="app"></div>
+
+  <dialog id="book-dialog">
+    <div id="book-dialog-content"></div>
+  </dialog>
+
+  <dialog id="otp-dialog">
+    <div class="p-6">
+      <div class="flex items-start justify-between gap-4">
+        <div>
+          <p class="font-bold text-berry-700">Xác thực sinh viên</p>
+          <h2 class="mt-1 text-xl font-extrabold">Nhập mã OTP 6 số</h2>
+        </div>
+        <button type="button" class="rounded-lg p-2 hover:bg-berry-100" data-close-dialog="otp-dialog" aria-label="Đóng"><i data-lucide="x"></i></button>
+      </div>
+      <div class="mt-5 rounded-2xl border border-berry-400 bg-berry-50 p-5 text-center">
+        <p class="text-sm font-semibold">Mã OTP dùng thử trên giao diện</p>
+        <p id="otp-code" class="my-2 text-4xl font-extrabold tracking-[.35em] text-berry-700"></p>
+        <p class="text-xs text-berry-800">Trong bản tĩnh, OTP được hiển thị trực tiếp vì không có máy chủ gửi email.</p>
+      </div>
+      <label class="mt-5 block font-semibold">Mã OTP
+        <input id="otp-input" class="field mt-1 text-center text-xl tracking-[.4em]" inputmode="numeric" pattern="[0-9]{6}" maxlength="6" placeholder="000000">
+      </label>
+      <p id="otp-error" class="mt-2 hidden text-sm font-bold text-berry-700"></p>
+      <button id="otp-confirm" class="btn-primary mt-5 w-full rounded-xl px-5 py-3">Xác nhận đăng nhập</button>
+    </div>
+  </dialog>
+
+  <dialog id="book-form-dialog">
+    <div class="flex items-center justify-between border-b border-berry-200 p-5">
+      <h2 id="book-form-title" class="text-xl font-extrabold">Thêm đầu sách</h2>
+      <button type="button" class="rounded-lg p-2 hover:bg-berry-100" data-close-dialog="book-form-dialog" aria-label="Đóng"><i data-lucide="x"></i></button>
+    </div>
+    <form id="book-form" class="grid max-h-[75vh] gap-3 overflow-y-auto p-5 sm:grid-cols-2">
+      <input type="hidden" name="id">
+      <label>Mã sách<input class="field mt-1" name="code" required></label>
+      <label>Tên sách<input class="field mt-1" name="title" required></label>
+      <label>Tác giả<input class="field mt-1" name="author" required></label>
+      <label>Chuyên ngành<select class="field mt-1" name="category" required></select></label>
+      <label>Tổng số lượng<input class="field mt-1" name="total" type="number" min="1" max="100" required></label>
+      <label>Số hiện có<input class="field mt-1" name="available" type="number" min="0" required></label>
+      <label>Số hư hỏng/mất<input class="field mt-1" name="damaged" type="number" min="0" required></label>
+      <label>Vị trí kệ<input class="field mt-1" name="shelf" required placeholder="Kệ A1"></label>
+      <label class="sm:col-span-2">Tóm tắt<textarea class="field mt-1" name="summary" rows="3" required></textarea></label>
+      <label class="sm:col-span-2">Mục lục (mỗi dòng một chương)<textarea class="field mt-1" name="chapters" rows="5" required></textarea></label>
+      <label class="sm:col-span-2">Đoạn đọc thử<textarea class="field mt-1" name="excerpt" rows="5" required></textarea></label>
+      <button class="btn-primary rounded-xl px-5 py-3 sm:col-span-2">Lưu đầu sách</button>
+    </form>
+  </dialog>
+
+  <div id="toast-container" class="fixed bottom-4 right-4 z-50 max-w-sm space-y-2"></div>
+
+  <script src="books_data.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>
